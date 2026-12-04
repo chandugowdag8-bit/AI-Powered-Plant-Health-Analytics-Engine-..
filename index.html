@@ -454,14 +454,32 @@ function plantTreatmentFor(d,label){
 }
 function plantTreatmentLocalized(d,label){
  const t=plantTreatmentFor(d,label);
- const key=d.modelClass||label||'';
- const translated=plantTreatmentTranslations[plantLanguage]?.[key];
+ // Resolve the model class from all available fields. This also handles saved
+ // diagnoses and language changes where the visible disease name is localized.
+ const candidates=[d.modelClass,label,d.crop&&d.disease?`${d.crop}___${d.disease}`:''];
+ const normalize=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const classKeys=Object.keys(plantTreatmentDB);
+ let matchedKey='';
+ for(const candidate of candidates){
+  const normalized=normalize(candidate);
+  if(!normalized)continue;
+  matchedKey=classKeys.find(key=>normalize(key)===normalized)||'';
+  if(matchedKey)break;
+ }
+ // Explicit fallback for the two classes with reviewed Kannada/Hindi text.
+ if(!matchedKey){
+  const combined=normalize(candidates.join(' '));
+  if(combined.includes('corn')&&combined.includes('northernleafblight'))matchedKey='Corn___Northern_Leaf_Blight';
+  if(combined.includes('tomato')&&combined.includes('lateblight'))matchedKey='Tomato___Late_blight';
+ }
+ const lang=String(plantLanguage||'en').slice(0,2);
+ const translated=plantTreatmentTranslations[lang]?.[matchedKey];
  return translated ? {...t,...translated} : t;
 }
 
 function plantTreatmentSpeech(d,label){
  const t=plantTreatmentLocalized(d,label);
- const L=plantTreatmentLabels[plantLanguage]||plantTreatmentLabels.en;
+ const L=plantTreatmentLabels[String(plantLanguage||'en').slice(0,2)]||plantTreatmentLabels.en;
  return [
   L.organic+': '+t.organic,
   L.chemical+': '+t.chemical,
@@ -476,7 +494,7 @@ aiResultCard=function(d,label,data){
  const crop=plantCropName(d.crop||'');
  const disease=plantDiseaseName(d.disease||label||'');
  const t=plantTreatmentLocalized(d,label);
- const L=plantTreatmentLabels[plantLanguage]||plantTreatmentLabels.en;
+ const L=plantTreatmentLabels[String(plantLanguage||'en').slice(0,2)]||plantTreatmentLabels.en;
  const symptoms=uncertain?plantT('diseaseSymptoms'):healthy?plantT('healthySymptoms'):plantT('diseaseSymptoms');
  const cause=uncertain?plantT('diseaseCause'):healthy?plantT('healthyCause'):plantT('diseaseCause');
  return `<div class="result" style="padding-left:17px">
