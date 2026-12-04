@@ -452,7 +452,7 @@ function plantTreatmentFor(d,label){
  if(/healthy/i.test(key))return {healthy:true,organic:plantT('healthyTreatment'),chemical:plantT('healthyTreatment'),apply:'No disease spray is needed based on this model result. Continue monitoring and confirm any symptoms in the field.',prevention:plantT('preventionText')};
  return plantTreatmentDB[key]||{organic:'Remove clearly diseased debris where appropriate, keep tools clean, reduce leaf wetness and seek a field diagnosis.',chemical:'No disease-specific chemical recommendation is available for this class yet. Ask a local KVK/agriculture officer to identify the disease and verify a current CIBRC crop + disease label.',apply:'Do not spray based only on an AI prediction. Never use a dose copied from another crop, country or formulation. Follow the product label, PHI, re-entry interval and PPE.',prevention:plantT('preventionText')};
 function plantTreatmentLocalized(d,label){
- const t=plantTreatmentFor(d,label);
+const t=plantTreatmentLocalized(d,label);
  const key=d.modelClass||label||'';
  const translated=plantTreatmentTranslations[plantLanguage]?.[key];
  return translated ? {...t,...translated} : t;
