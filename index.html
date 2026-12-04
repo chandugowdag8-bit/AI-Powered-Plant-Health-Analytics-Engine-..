@@ -442,17 +442,18 @@ const plantTreatmentTranslations = {
  }
 };
 const plantTreatmentLabels = {
- en:{organic:'Organic / cultural management',chemical:'Chemical option (verify Indian label)',apply:'How to apply safely',prevention:'Prevention',noSpray:'No curative spray is available'},
- kn:{organic:'ಸಾವಯವ / ಕೃಷಿ ನಿರ್ವಹಣೆ',chemical:'ರಾಸಾಯನಿಕ ಆಯ್ಕೆ (ಭಾರತೀಯ ಲೇಬಲ್ ಪರಿಶೀಲಿಸಿ)',apply:'ಸುರಕ್ಷಿತವಾಗಿ ಬಳಸುವ ವಿಧಾನ',prevention:'ತಡೆಗಟ್ಟುವಿಕೆ',noSpray:'ಗುಣಪಡಿಸುವ ಸಿಂಪಡಣೆ ಲಭ್ಯವಿಲ್ಲ'},
- hi:{organic:'जैविक / खेती प्रबंधन',chemical:'रासायनिक विकल्प (भारतीय लेबल जाँचें)',apply:'सुरक्षित उपयोग का तरीका',prevention:'बचाव',noSpray:'कोई उपचारात्मक स्प्रे उपलब्ध नहीं'}
+ en:{organic:'Organic / cultural management',chemical:'Chemical option (verify Indian label)',apply:'How to apply safely',prevention:'Prevention',noSpray:'No curative spray is available',disclaimer:'Never use a pesticide unless its current Indian label lists this crop and target disease or pest. Get the exact dose, spray interval and harvest waiting period from that product label.'},
+ kn:{organic:'ಸಾವಯವ / ಕೃಷಿ ನಿರ್ವಹಣೆ',chemical:'ರಾಸಾಯನಿಕ ಆಯ್ಕೆ (ಭಾರತೀಯ ಲೇಬಲ್ ಪರಿಶೀಲಿಸಿ)',apply:'ಸುರಕ್ಷಿತವಾಗಿ ಬಳಸುವ ವಿಧಾನ',prevention:'ತಡೆಗಟ್ಟುವಿಕೆ',noSpray:'ಗುಣಪಡಿಸುವ ಸಿಂಪಡಣೆ ಲಭ್ಯವಿಲ್ಲ',disclaimer:'ಪ್ರಸ್ತುತ ಭಾರತೀಯ ಉತ್ಪನ್ನದ ಲೇಬಲ್‌ನಲ್ಲಿ ಈ ಬೆಳೆ ಮತ್ತು ಗುರಿ ರೋಗ ಅಥವಾ ಕೀಟವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ನಮೂದಿಸದಿದ್ದರೆ ಕೀಟನಾಶಕ ಬಳಸಬೇಡಿ. ಸರಿಯಾದ ಪ್ರಮಾಣ, ಸಿಂಪಡಣೆ ನಡುವಿನ ಅವಧಿ ಮತ್ತು ಕೊಯ್ಲಿಗೆ ಮುನ್ನ ಕಾಯುವ ಅವಧಿಯನ್ನು ಉತ್ಪನ್ನದ ಲೇಬಲ್‌ನಿಂದಲೇ ಪರಿಶೀಲಿಸಿ.'},
+ hi:{organic:'जैविक / खेती प्रबंधन',chemical:'रासायनिक विकल्प (भारतीय लेबल जाँचें)',apply:'सुरक्षित उपयोग का तरीका',prevention:'बचाव',noSpray:'कोई उपचारात्मक स्प्रे उपलब्ध नहीं',disclaimer:'कीटनाशक का उपयोग तभी करें जब उसके वर्तमान भारतीय लेबल पर इस फसल और लक्षित रोग या कीट का स्पष्ट उल्लेख हो। सही मात्रा, छिड़काव का अंतराल और कटाई से पहले प्रतीक्षा अवधि उत्पाद के लेबल से ही जाँचें।'}
 };
 function plantTreatmentFor(d,label){
  const key=d.modelClass||label||'';
  if(/unable|review/i.test(d.disease||'')||/review/i.test(d.status||''))return {organic:'The model result is uncertain. Take clear photos of several leaves and get an in-field diagnosis before treatment.',chemical:'Do not spray any chemical based on this uncertain result.',apply:'Ask a local KVK/agriculture officer or plant pathologist to confirm the crop problem first.',prevention:'Keep tools clean, avoid moving wet plant material between plots and monitor the crop.'};
  if(/healthy/i.test(key))return {healthy:true,organic:plantT('healthyTreatment'),chemical:plantT('healthyTreatment'),apply:'No disease spray is needed based on this model result. Continue monitoring and confirm any symptoms in the field.',prevention:plantT('preventionText')};
  return plantTreatmentDB[key]||{organic:'Remove clearly diseased debris where appropriate, keep tools clean, reduce leaf wetness and seek a field diagnosis.',chemical:'No disease-specific chemical recommendation is available for this class yet. Ask a local KVK/agriculture officer to identify the disease and verify a current CIBRC crop + disease label.',apply:'Do not spray based only on an AI prediction. Never use a dose copied from another crop, country or formulation. Follow the product label, PHI, re-entry interval and PPE.',prevention:plantT('preventionText')};
+}
 function plantTreatmentLocalized(d,label){
-const t=plantTreatmentLocalized(d,label);
+ const t=plantTreatmentFor(d,label);
  const key=d.modelClass||label||'';
  const translated=plantTreatmentTranslations[plantLanguage]?.[key];
  return translated ? {...t,...translated} : t;
@@ -474,7 +475,7 @@ aiResultCard=function(d,label,data){
  const uncertain=/unable|review/i.test(d.disease||'')||/review/i.test(d.status||'');
  const crop=plantCropName(d.crop||'');
  const disease=plantDiseaseName(d.disease||label||'');
- const t=plantTreatmentFor(d,label);
+ const t=plantTreatmentLocalized(d,label);
  const L=plantTreatmentLabels[plantLanguage]||plantTreatmentLabels.en;
  const symptoms=uncertain?plantT('diseaseSymptoms'):healthy?plantT('healthySymptoms'):plantT('diseaseSymptoms');
  const cause=uncertain?plantT('diseaseCause'):healthy?plantT('healthyCause'):plantT('diseaseCause');
@@ -496,7 +497,7 @@ aiResultCard=function(d,label,data){
    <h3>🛡️ ${L.apply}</h3><p>${esc(t.apply)}</p>
    <h3>🌱 ${L.prevention}</h3><p>${esc(t.prevention)}</p>
   </section>
-  <div class="notice" style="margin-top:14px">${plantT('disclaimer')} Never use a pesticide unless its current Indian label lists the crop and target disease/pest. The exact dose, spray interval and harvest waiting period must come from that label. <br><a href="https://ppqs.gov.in/divisions/cib-rc" target="_blank" rel="noopener">Check CIB&amp;RC registration information</a> · <a href="https://agritech.tnau.ac.in/crop_protection/" target="_blank" rel="noopener">TNAU crop-protection guidance</a></div>
+  <div class="notice" style="margin-top:14px">${plantT('disclaimer')} ${L.disclaimer}<br><a href="https://ppqs.gov.in/divisions/cib-rc" target="_blank" rel="noopener">Check CIB&amp;RC registration information</a> · <a href="https://agritech.tnau.ac.in/crop_protection/" target="_blank" rel="noopener">TNAU crop-protection guidance</a></div>
   <div class="row" style="margin-top:14px"><button class="primary" onclick="speakPlantDiagnosis()">${plantT('listen')}</button><button class="secondary" onclick="stopPlantSpeech()">${plantT('stop')}</button><button class="secondary" onclick="go('history')">${plantT('history')}</button></div>
  </div>`;
 };
